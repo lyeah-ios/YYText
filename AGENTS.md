@@ -36,6 +36,8 @@
 - `Attributes/`：属性效果图片、架构图及 PDF 文档，不是运行时框架资源。
 - `README.md`：中英文使用、集成及示例说明；`LICENSE`：MIT 许可。
 - `YYText.podspec`：CocoaPods 发布配置；`.travis.yml`：历史 CI 构建配置。
+- `Package.swift`：Swift Package Manager 清单，单 `YYText` target，最低 iOS 15，tools-version 5.9。
+- `YYText/include/YYText/`：SPM 专用公开头符号链接镜像（相对路径，非真实副本），使 `#import <YYText/xxx.h>` 在 SPM 下可解析；SwiftPM 的 umbrella 校验不允许 target 根同名头与兄弟子目录并存，故用 include shim 而非 `publicHeadersPath: "."`。
 - Demo 不是自动化测试套件。
 
 ## 环境与兼容性
@@ -48,7 +50,8 @@
 - 不为消除 SDK 警告而擅自提高最低版本、修改签名或批量升级工程。
 - 仓库未提供 Podfile；直接构建已有工程不需要先运行 `pod install`。
 - CocoaPods 发布 `YYText/**/*.{h,m}`，并将其下所有 `.h` 声明为公开头文件。
-- 新增头文件时必须考虑公开 API 暴露，不要假定放在子目录就是私有头。
+- SPM 通过 `YYText/include/YYText/` 暴露公开头，CocoaPods 与 SPM 的公开头集合应保持一致。
+- 新增头文件时必须考虑公开 API 暴露，不要假定放在子目录就是私有头。新增框架公开头时，除 podspec 外还需在 `YYText/include/YYText/` 下创建对应相对符号链接。
 
 ## 构建命令
 
@@ -73,6 +76,13 @@ xcodebuild build -project Framework/YYText.xcodeproj -scheme YYText \
 # Demo 没有提交共享 scheme，使用明确的 target 构建
 xcodebuild build -project Demo/YYTextDemo.xcodeproj -target YYTextDemo \
   -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO
+
+# Swift Package Manager 解析校验（不产生 iOS 产物）
+swift package dump-package
+
+# SPM 包 iOS 模拟器构建（根目录被识别为 package，scheme 为 YYText）
+xcodebuild build -scheme YYText -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
 - 日常增量验证使用 `build`；需要排除缓存问题时再使用 `clean build`。
@@ -80,6 +90,7 @@ xcodebuild build -project Demo/YYTextDemo.xcodeproj -target YYTextDemo \
 - 运行演示：在 Xcode 打开 Demo 工程，选择 `YYTextDemo` 和可用模拟器后运行。
 - Demo 由 SceneDelegate 程序化创建窗口，根控制器为现有 ViewController 导航类，不使用 Main.storyboard。
 - 现代 SDK 可能暴露旧 API 或部署目标兼容问题，应记录具体报错再处理。
+- SPM 真机验证用 `-destination 'platform=iOS,id=<UDID>'` 配合 `CODE_SIGNING_ALLOWED=NO`，为编译级验证；`swift build` 默认针对 macOS 会因 UIKit 失败，不用于本包。
 
 ## Lint 与静态检查
 

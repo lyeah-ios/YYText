@@ -515,6 +515,13 @@ Installation
 3. Import \<YYText/YYText.h\>.
 
 
+### Swift Package Manager
+
+1. In Xcode, select File > Add Package Dependencies... and enter `https://github.com/lyeah-ios/YYText`, or add `.package(url: "https://github.com/lyeah-ios/YYText", from: "4.0.0")` to your `Package.swift` dependencies.
+2. Choose the `YYText` library product and add it to your target.
+3. Import with `#import <YYText/YYText.h>` (Objective-C) or `import YYText` (Swift).
+
+
 ### Manually
 
 1. Download all the files in the `YYText` subdirectory.
@@ -1069,6 +1076,13 @@ debugOptions.CGGlyphBorderColor = [UIColor colorWithRed:1.000 green:0.524 blue:0
 1. 在 Cartfile 中添加 `github "lyeah-ios/YYText"`。
 2. 执行 `carthage update --platform ios` 并将生成的 framework 添加到你的工程。
 3. 导入 \<YYText/YYText.h\>。
+
+
+### Swift Package Manager
+
+1. 在 Xcode 中选择 File > Add Package Dependencies...，填入 `https://github.com/lyeah-ios/YYText`；或在 `Package.swift` 的 dependencies 中添加 `.package(url: "https://github.com/lyeah-ios/YYText", from: "4.0.0")`。
+2. 选择 `YYText` library product 并加入你的 target。
+3. Objective-C 使用 `#import <YYText/YYText.h>`，Swift 使用 `import YYText` 导入。
 
 
 ### 手动安装
